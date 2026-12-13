@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forca de Letras — Modo Palavras</title>
+  <style>
+    :root {
+      --bg: #121216;
+      --surface: #1e1e26;
+      --surface-alt: #282834;
+      --text: #f3f3f7;
+      --muted: #9a9ab0;
+      --accent: #c792ea;
+      --accent-hover: #b275db;
+      --success: #7fdbca;
+      --danger: #ff6b8b;
+      --border: #343446;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .top-bar {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .song-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+    }
+
+    .song-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .song-album {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .song-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--success);
+      text-decoration: none;
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    .song-link:hover {
+      text-decoration: underline;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    button {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #323242;
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #121216;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .picker-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .status-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.88rem;
+    }
+
+    .stats span strong {
+      color: var(--accent);
+    }
+
+    .fixed-guess-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .guess-form {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .guess-form input {
+      flex: 1;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .guess-form input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .message-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      background-color: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+    }
+
+    .message-box.error {
+      border-left-color: var(--danger);
+    }
+
+    .message-box.success {
+      border-left-color: var(--success);
+    }
+
+    .lyrics-board {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lyric-line {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .line-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .words-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+    }
+
+    .word-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .word-len-badge {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-left: 4px;
+      user-select: none;
+    }
+
+    .char-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 28px;
+      border-bottom: 2px solid var(--muted);
+      font-family: "Courier New", monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .char-box.revealed {
+      border-bottom-color: var(--success);
+      color: var(--text);
+    }
+
+    .char-box.punct {
+      border-bottom: none;
+      width: auto;
+      padding: 0 1px;
+      color: var(--muted);
+    }
+
+    .manual-modal {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .manual-modal.open {
+      display: block;
+    }
+
+    .manual-modal textarea {
+      width: 100%;
+      height: 140px;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .manual-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="song-meta">
+        <h1 class="song-title" id="songTitle">Carregando faixa...</h1>
+        <p class="song-album" id="songAlbum">Artista / Álbum: —</p>
+        <a class="song-link" id="songExternalLink" href="#" target="_blank" rel="noopener noreferrer">
+          Abrir música no YouTube
+        </a>
+      </div>
+      <div class="controls">
+        <button id="btnSkip" class="primary">Aleatória (Álbum / Artista)</button>
+        <button id="btnRevealWord">Revelar Palavra Aleatória</button>
+        <button id="btnToggleManual">Colar / Arquivo Local</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="picker-panel" aria-label="Seleção de artista, álbum e faixa">
+      <div class="field">
+        <label for="artistInput">Artista (qualquer nome)</label>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="artistInput" value="Ariana Grande" placeholder="Ex.: Sabrina Carpenter, Taylor Swift..." />
+          <button type="button" id="btnSearchArtist">Buscar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="albumSelect">Álbum</label>
+        <select id="albumSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="trackSelect">Música</label>
+        <select id="trackSelect"></select>
+      </div>
+
+      <div class="field">
+        <label>&nbsp;</label>
+        <button type="button" id="btnLoadSelected">Carregar Escolhida</button>
+      </div>
+    </section>
+
+    <div class="manual-modal" id="manualPanel">
+      <strong>Carregar texto manualmente ou via arquivo (.txt)</strong>
+      <p style="font-size: 0.85rem; color: var(--muted); margin: 4px 0 8px;">
+        Caso a busca automática falhe ou você queira jogar offline, cole o texto abaixo ou selecione um arquivo.
+      </p>
+      <input type="text" id="manualTitleInput" placeholder="Título da música (opcional)" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text);" />
+      <textarea id="manualLyricsInput" placeholder="Cole o texto linha por linha aqui..."></textarea>
+      <div class="manual-actions">
+        <input type="file" id="fileInput" accept=".txt,.lrc" />
+        <div style="display: flex; gap: 8px;">
+          <button id="btnCloseManual">Fechar</button>
+          <button id="btnLoadManual" class="primary">Iniciar com este texto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div class="stats">
+        <span>Palavras reveladas: <strong id="statWords">0/0</strong></span>
+        <span>Progresso: <strong id="statProgress">0%</strong></span>
+        <span>Fila restante: <strong id="statQueue">0</strong></span>
+        <span>Dicas (palavras): <strong id="statHints">0</strong></span>
+      </div>
+    </div>
+
+    <div class="message-box" id="messageBox">
+      Preparando catálogo...
+    </div>
+
+    <div class="lyrics-board" id="lyricsBoard"></div>
+  </main>
+
+  <div class="fixed-guess-bar">
+    <form class="guess-form" id="guessForm">
+      <input
+        type="text"
+        id="guessInput"
+        placeholder
